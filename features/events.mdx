@@ -1,0 +1,79 @@
+---
+title: "Events"
+description: "Create, manage, and browse events in Private Events."
+---
+
+An event is the core resource in Private Events. Each event has the following fields:
+
+| Field         | Description                                              |
+| ------------- | -------------------------------------------------------- |
+| `theme`       | The name or title of the event.                          |
+| `event_date`  | The date and time the event takes place.                 |
+| `venue`       | The location where the event is held.                    |
+| `description` | A freeform description of the event.                     |
+| `status`      | Visibility — either `publicized` or `privatized`.        |
+
+## Creating an event
+
+<Steps>
+  <Step title="Go to your profile">
+    From the home page, click **User profile** in the navigation bar to open your profile page.
+  </Step>
+  <Step title="Click Create an event">
+    Select the **Create an event** link at the top of your profile page.
+  </Step>
+  <Step title="Fill in the event details">
+    Complete the form fields: **theme**, **event date**, **venue**, and **description**.
+  </Step>
+  <Step title="Choose visibility">
+    Select a status using the radio buttons: **publicized** to make the event visible to all users, or **privatized** to restrict it to invited guests only. New events default to **privatized**.
+  </Step>
+  <Step title="Submit">
+    Click **Create Event** to save. You'll be redirected to the event detail page.
+  </Step>
+</Steps>
+
+## Event visibility
+
+The `status` field controls who can see an event on the home page.
+
+<Tabs>
+  <Tab title="Public event">
+    A **publicized** event appears in the **Pending Events** list on the home page for every logged-in user, whether or not they have been invited.
+
+    ```ruby
+    event.status # => "publicized"
+    event.publicized? # => true
+    ```
+  </Tab>
+  <Tab title="Private event">
+    A **privatized** event is hidden from the home page for most users. It only appears in the **Pending Events** list for users who have been added as attendees (i.e., they have an `EventAttending` record for this event).
+
+    ```ruby
+    event.status # => "privatized"
+    event.privatized? # => true
+    ```
+  </Tab>
+</Tabs>
+
+## Editing an event
+
+Open the event detail page and click the **Edit event** link. This link is only visible to the event creator. After saving your changes, you'll be redirected back to the event detail page.
+
+<Note>Only the event creator can edit or delete an event.</Note>
+
+## Deleting an event
+
+On your profile page, each event you created has a **Delete Event** button. Clicking it shows a confirmation prompt before permanently removing the event.
+
+## Event timeline
+
+Events are classified as **past** or **pending** (upcoming) based on their `event_date` relative to the current time. The `Event` model provides two named scopes for this:
+
+```ruby
+scope :past_events,    -> { where("event_date < ?", Time.now) }
+scope :pending_events, -> { where("event_date >= :today", today: Time.now) }
+```
+
+- **Past events** — `event_date` is before the current time. These appear in the **Past Events** section on the home page for all logged-in users regardless of visibility status.
+- **Pending events** — `event_date` is equal to or after the current time. Only publicized events (or privatized events you've been invited to) appear here.

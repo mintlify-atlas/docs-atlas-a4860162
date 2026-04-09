@@ -1,0 +1,124 @@
+---
+title: "Data models"
+description: "ActiveRecord models that make up the Private Events domain: User, Event, and EventAttending."
+---
+
+Private Events is built on three ActiveRecord models. A **User** creates and attends **Events**; the **EventAttending** join model tracks each invitation and its RSVP status.
+
+## Relationship overview
+
+```
+User ──(has_many)──> Event            (via created_events / creator_id)
+User ──(has_many)──> EventAttending   (via event_attendings / event_attendee_id)
+User ──(has_many)──> Event            (via attended_events / through EventAttending)
+
+Event ──(has_many)──> EventAttending  (via event_attendings / attended_event_id)
+Event ──(has_many)──> User            (via attendees / through EventAttending)
+```
+
+<AccordionGroup>
+  <Accordion title="User">
+    Managed by [Devise](https://github.com/heartcombo/devise) for authentication. A user can create many events and be invited to many events through the `EventAttending` join table.
+
+    **Devise modules**
+
+    | Module | Purpose |
+    |---|---|
+    | `database_authenticatable` | Stores hashed password, validates credentials on sign-in |
+    | `registerable` | Allows users to sign up and delete their account |
+    | `recoverable` | Password reset via email token |
+    | `rememberable` | Persistent "remember me" cookie |
+    | `validatable` | Built-in email format and password length validations |
+
+    **Associations**
+
+    | Association | Type | Details |
+    |---|---|---|
+    | `created_events` | `has_many` | `class_name: "Event"`, `foreign_key: "creator_id"` |
+    | `event_attendings` | `has_many` | `foreign_key: :event_attendee_id` |
+    | `attended_events` | `has_many` | `through: :event_attendings` |
+
+    ```ruby
+    class User < ApplicationRecord
+      # Include default devise modules. Others available are:
+      # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
+      devise :database_authenticatable, :registerable,
+             :recoverable, :rememberable, :validatable
+      has_many :created_events, class_name: "Event", foreign_key: "creator_id", inverse_of: "creator"
+      has_many :event_attendings, foreign_key: :event_attendee_id
+      has_many :attended_events, through: :event_attendings
+    end
+    ```
+  </Accordion>
+
+  <Accordion title="Event">
+    Represents a private event created by a user. Events are scoped by date into past and pending buckets, and carry a `status` enum to distinguish public from private visibility.
+
+    **Associations**
+
+    | Association | Type | Details |
+    |---|---|---|
+    | `creator` | `belongs_to` | `class_name: "User"` |
+    | `event_attendings` | `has_many` | `foreign_key: :attended_event_id` |
+    | `attendees` | `has_many` | `through: :event_attendings`, `source: :event_attendee` |
+
+    **Scopes**
+
+    | Scope | Query |
+    |---|---|
+    | `past_events` | `event_date < Time.now` |
+    | `pending_events` | `event_date >= Time.now` |
+
+    **Enum: `status`**
+
+    | Key | Integer | Meaning |
+    |---|---|---|
+    | `publicized` | `0` | Visible to all users |
+    | `privatized` | `1` | Invite-only (default on creation) |
+
+    ```ruby
+    class Event < ApplicationRecord
+      belongs_to :creator, class_name: "User", inverse_of: "created_events"
+      has_many :event_attendings, foreign_key: :attended_event_id
+      has_many :attendees, through: :event_attendings, source: :event_attendee
+
+      scope :past_events,    -> { where("event_date < ?", Time.now) }
+      scope :pending_events, -> { where("event_date >= :today", today: Time.now) }
+
+      enum :status, { publicized: 0, privatized: 1 }
+    end
+    ```
+  </Accordion>
+
+  <Accordion title="EventAttending">
+    Join model linking a **User** (as `event_attendee`) to an **Event** (as `attended_event`). Tracks invitation state via the `rsvp` enum.
+
+    **Associations**
+
+    | Association | Type | Details |
+    |---|---|---|
+    | `event_attendee` | `belongs_to` | `class_name: "User"` |
+    | `attended_event` | `belongs_to` | `class_name: "Event"` |
+
+    **Enum: `rsvp`**
+
+    | Key | Integer | Meaning |
+    |---|---|---|
+    | `rejected` | `0` | User declined the invitation |
+    | `accepted` | `1` | User accepted the invitation |
+    | `pending` | `2` | No response yet (implicit default) |
+
+    <Note>
+      `invitation_status` exists as a column in the database but is not currently used by the model — all invitation logic is driven by the `rsvp` enum.
+    </Note>
+
+    ```ruby
+    class EventAttending < ApplicationRecord
+      belongs_to :event_attendee, class_name: "User"
+      belongs_to :attended_event, class_name: "Event"
+
+      enum :rsvp, { rejected: 0, accepted: 1, pending: 2 }
+    end
+    ```
+  </Accordion>
+</AccordionGroup>

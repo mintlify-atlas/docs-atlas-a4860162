@@ -1,0 +1,110 @@
+---
+title: "Kamal deployment"
+description: "Deploy Private Events to production servers using Kamal for zero-downtime container deployments."
+---
+
+[Kamal](https://kamal-deploy.org) (by Basecamp) is the deployment tool used for this app. It handles building the Docker image, pushing it to a registry, and rolling it out to your servers with zero downtime. The main configuration file is `config/deploy.yml`.
+
+<Warning>
+  Update the server IPs and domain in `config/deploy.yml` before deploying.
+  The defaults (`192.168.0.1`, `app.example.com`) are placeholders.
+</Warning>
+
+## Configuration
+
+The key fields in `config/deploy.yml` are:
+
+| Field                  | Default value              | What to set                              |
+| ---------------------- | -------------------------- | ---------------------------------------- |
+| `service`              | `private_events`           | Leave as-is; uniquely identifies the app |
+| `image`                | `your-user/private_events` | Your Docker Hub image path               |
+| `servers.web`          | `[192.168.0.1]`            | IP addresses of your web servers         |
+| `proxy.ssl`            | `true`                     | Enables Let's Encrypt TLS automatically  |
+| `proxy.host`           | `app.example.com`          | Your public domain name                  |
+| `registry.username`    | `your-user`                | Your Docker Hub username                 |
+| `registry.password`    | `KAMAL_REGISTRY_PASSWORD`  | Secret name — value comes from `.kamal/secrets` |
+
+Example snippet after customization:
+
+```yaml
+service: private_events
+image: acme/private_events
+
+servers:
+  web:
+    - 203.0.113.10
+
+proxy:
+  ssl: true
+  host: events.acme.com
+
+registry:
+  username: acme
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+```
+
+## Secrets
+
+Secrets are defined in `.kamal/secrets` and are never committed to version control. The two required secrets are:
+
+| Secret                   | Description                                              |
+| ------------------------ | -------------------------------------------------------- |
+| `RAILS_MASTER_KEY`       | Decrypts `config/credentials.yml.enc`                   |
+| `KAMAL_REGISTRY_PASSWORD`| Docker Hub access token for pushing and pulling images   |
+
+By default `.kamal/secrets` reads `KAMAL_REGISTRY_PASSWORD` from the environment and `RAILS_MASTER_KEY` from `config/master.key`:
+
+```bash
+KAMAL_REGISTRY_PASSWORD=$KAMAL_REGISTRY_PASSWORD
+RAILS_MASTER_KEY=$(cat config/master.key)
+```
+
+You can also pull secrets from a password manager such as 1Password — see the comments in `.kamal/secrets` for an example.
+
+## Deploying
+
+<Steps>
+  <Step title="Configure config/deploy.yml">
+    Replace the placeholder server IPs, domain, image name, and registry
+    username with your real values.
+  </Step>
+  <Step title="Set secrets in .kamal/secrets">
+    Ensure `KAMAL_REGISTRY_PASSWORD` is available in your shell environment (or
+    edit `.kamal/secrets` to source it from a password manager), and that
+    `config/master.key` exists locally.
+  </Step>
+  <Step title="Run first-time setup">
+    On the very first deploy, run setup to provision the server and push the
+    initial release:
+
+    ```bash
+    bin/kamal setup
+    ```
+  </Step>
+  <Step title="Deploy subsequent releases">
+    For all future deployments, use:
+
+    ```bash
+    bin/kamal deploy
+    ```
+  </Step>
+</Steps>
+
+## Useful aliases
+
+`config/deploy.yml` defines the following aliases, callable via `bin/kamal <alias>`:
+
+| Alias     | Command                                              | Description                          |
+| --------- | ---------------------------------------------------- | ------------------------------------ |
+| `console` | `app exec --interactive --reuse "bin/rails console"` | Open a Rails console on the server   |
+| `shell`   | `app exec --interactive --reuse "bash"`              | Open a bash shell inside the container |
+| `logs`    | `app logs -f`                                        | Tail the application logs            |
+| `dbc`     | `app exec --interactive --reuse "bin/rails dbconsole"` | Open a database console            |
+
+Example usage:
+
+```bash
+bin/kamal console
+bin/kamal logs
+```

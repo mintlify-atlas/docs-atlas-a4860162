@@ -1,80 +1,54 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick start"
+description: "Get up and running with Private Events in a few minutes."
 ---
 
-## Get started in three steps
+<Tip>
+  Private events are only visible to invited guests. Public events appear on the home page for all users.
+</Tip>
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Sign up for an account">
+    Go to `/users/sign_up` and provide an email address and password. Once registered you are signed in automatically and redirected to the home page.
+  </Step>
 
-### Step 1: Set up your local environment
+  <Step title="Browse events">
+    The home page (`/`) shows two lists:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    - **Past events** — events whose date has already passed.
+    - **Pending events** — upcoming events that are either public or that you have been invited to.
 
-### Step 2: Deploy your changes
+    Click "Show more" on any event to view its full details and attendee list.
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Create your first event">
+    Click your profile link at the top of the home page, then click **Create an event**. Fill in the form fields:
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    | Field | Description |
+    |---|---|
+    | Theme | A short name or title for the event |
+    | Date | When the event takes place |
+    | Venue | Where the event is held |
+    | Description | Additional details about the event |
+    | Status | `publicized` to show on the home page, or `privatized` to restrict to invited guests only |
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    Submit the form to create the event. It will appear in the **Created Events** section of your profile.
 
-### Step 3: Go live
+    <Note>
+      Events have two visibility statuses. `publicized` events appear on the home page for every signed-in user. `privatized` events are invite-only — they only appear for users you have explicitly invited.
+    </Note>
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Invite guests">
+    From your profile, find the event under **Created Events** and click **Invite**. Enter the user ID of the registered user you want to invite. They will see the event in their pending events list and can respond from the event page.
+  </Step>
 
-## Next steps
+  <Step title="Respond to an invitation">
+    Open an event page you have been invited to. If you are not the creator, two buttons are shown:
 
-Now that you have your docs running, explore these key features:
+    - **Attend event** — marks your RSVP as accepted.
+    - **Decline invitation** — marks your RSVP as rejected.
 
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+    Your response is recorded immediately. Accepted events appear in the **Attended Events** section of your profile, split into past and pending.
+  </Step>
+</Steps>

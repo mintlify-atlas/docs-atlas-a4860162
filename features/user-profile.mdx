@@ -1,0 +1,38 @@
+---
+title: "User profile"
+description: "View and manage your events from your Private Events profile page."
+---
+
+Your profile page is available at `/users/:id`. It is the central hub for managing the events you've created and reviewing events you've been invited to attend.
+
+<Note>
+  The profile page shows events you created. To see all public events, return to the home page.
+</Note>
+
+## Created events section
+
+The **Created Events** section lists every event you've created. For each event, you can:
+
+- **Edit event** — open the edit form to update the event's details.
+- **Invite** — open the invitation form to invite a registered user to the event.
+- **Delete Event** — permanently remove the event after confirming the prompt.
+
+## Attended events section
+
+The **Attended Events** section shows events you've been invited to and accepted. It is split into two sub-sections based on the event date:
+
+- **Past Events** — attended events where `event_date < Time.now`. These events have already occurred.
+- **Pending Events** — attended events where `event_date > Time.now`. These events are still upcoming.
+
+## Creating events from the profile
+
+At the top of the **Created Events** section, the **Create an event** link takes you directly to the new event form. See the [Events](/features/events) page for the full creation walkthrough.
+
+<CardGroup cols={2}>
+  <Card title="Managing events" icon="calendar" href="/features/events">
+    Learn how to create, edit, delete, and control the visibility of events.
+  </Card>
+  <Card title="Invitations & RSVPs" icon="envelope" href="/features/invitations">
+    Understand how to invite guests and how RSVP statuses work.
+  </Card>
+</CardGroup>

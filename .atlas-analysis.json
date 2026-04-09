@@ -1,0 +1,65 @@
+{
+  "projectType": "saas",
+  "projectName": "Private Events",
+  "projectDescription": "A Ruby on Rails web application for creating private events, inviting guests, and managing RSVP responses.",
+  "theme": "almond",
+  "primaryColor": "#a17c49",
+  "lightColor": "#e2cba6",
+  "darkColor": "#464545",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart"]
+          },
+          {
+            "group": "Core Features",
+            "pages": ["features/events", "features/invitations", "features/user-profile"]
+          },
+          {
+            "group": "Deployment",
+            "pages": ["deployment/docker", "deployment/kamal", "deployment/environment"]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Data Models",
+            "pages": ["reference/models", "reference/database-schema"]
+          },
+          {
+            "group": "Routes & Controllers",
+            "pages": ["reference/routes", "reference/controllers"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "User authentication with Devise (sign up, login, password recovery)",
+    "Create and manage events with theme, date, venue, and description",
+    "Public and private event visibility controls",
+    "Invite registered users to private events by email",
+    "RSVP management (accept, decline, pending invitations)",
+    "User profile showing created and attended events",
+    "Separate views for past and upcoming events",
+    "Docker-based production deployment with Kamal"
+  ],
+  "publicApiSurface": [
+    "GET / — Events index (past and pending events)",
+    "GET /events/:id — Show event details and attendees",
+    "POST /events — Create a new event",
+    "PATCH/PUT /events/:id — Update an event",
+    "DELETE /events/:id — Delete an event",
+    "GET /events/:event_id/event_attendings/new — Invite user form",
+    "POST /events/:event_id/event_attendings — Send invitation",
+    "PATCH /events/:event_id/event_attendings/:id — Respond to invitation (accept/decline)",
+    "GET /users/:id — User profile page",
+    "Devise routes: /users/sign_in, /users/sign_up, /users/password"
+  ]
+}

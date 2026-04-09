@@ -1,0 +1,48 @@
+---
+title: "Environment variables"
+description: "Reference for environment variables required to deploy and run Private Events in production."
+---
+
+The following environment variables must be configured before deploying. Secret values are supplied via `.kamal/secrets` and injected by Kamal at runtime; non-secret values can be set under `env.clear` in `config/deploy.yml`.
+
+<Warning>
+  Never commit `RAILS_MASTER_KEY` or `KAMAL_REGISTRY_PASSWORD` to version
+  control.
+</Warning>
+
+## Variables
+
+| Variable                  | Required | Description                                                                                       |
+| ------------------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `RAILS_MASTER_KEY`        | Yes      | Decrypts `config/credentials.yml.enc`. Value is the contents of `config/master.key`, which is not committed to git. |
+| `KAMAL_REGISTRY_PASSWORD` | Yes      | Docker Hub access token used by Kamal to push and pull the app image.                             |
+| `RAILS_ENV`               | No       | Set to `production` inside the Docker image. Does not need to be provided at runtime.             |
+| `SOLID_QUEUE_IN_PUMA`     | No       | Set to `true` to run background jobs inside Puma. Default for single-server deployments.          |
+| `DB_HOST`                 | No       | Set to the hostname of an external PostgreSQL server. Used to configure the Active Record database connection.       |
+
+<Note>
+  Additional environment variables (such as `WEB_CONCURRENCY`, `JOB_CONCURRENCY`,
+  and `RAILS_LOG_LEVEL`) can be added under the `env.clear` section in
+  `config/deploy.yml`. See the commented examples in that file.
+</Note>
+
+## Where to set them
+
+**Secrets** (`RAILS_MASTER_KEY`, `KAMAL_REGISTRY_PASSWORD`) belong in `.kamal/secrets`:
+
+```bash
+# .kamal/secrets
+KAMAL_REGISTRY_PASSWORD=$KAMAL_REGISTRY_PASSWORD   # from shell env
+RAILS_MASTER_KEY=$(cat config/master.key)           # from local file
+```
+
+**Non-secret variables** (`SOLID_QUEUE_IN_PUMA`, `DB_HOST`) belong in `config/deploy.yml` under `env.clear`:
+
+```yaml
+env:
+  secret:
+    - RAILS_MASTER_KEY
+  clear:
+    SOLID_QUEUE_IN_PUMA: true
+    # DB_HOST: 192.168.0.2
+```

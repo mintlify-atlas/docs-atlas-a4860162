@@ -1,0 +1,172 @@
+---
+title: "Controllers"
+description: "Action-by-action breakdown of every controller in the Private Events application."
+---
+
+All controllers inherit from `ApplicationController`, which enforces modern browser support via `allow_browser versions: :modern`. Authentication is handled per-controller using Devise's `authenticate_user!` before action.
+
+```ruby
+class ApplicationController < ActionController::Base
+  allow_browser versions: :modern
+end
+```
+
+<AccordionGroup>
+  <Accordion title="EventsController">
+    Manages the full lifecycle of events. Every action requires an authenticated user (`before_action :authenticate_user!`).
+
+    **Actions**
+
+    | Action | Route | Behavior |
+    |---|---|---|
+    | `index` | `GET /events` | Loads `@past_events` and `@pending_events` using the model scopes |
+    | `show` | `GET /events/:id` | Finds the event; loads `@attendings` — accepted attendings only (`rsvp = 1`) |
+    | `new` | `GET /events/new` | Initializes `@event = Event.new(status: :privatized)` |
+    | `create` | `POST /events` | Builds event on `current_user.created_events`; redirects to event on success, re-renders `new` on failure |
+    | `edit` | `GET /events/:id/edit` | Finds event by id |
+    | `update` | `PATCH /events/:id` | Finds event, calls `update(event_params)`; redirects to event on success, re-renders `edit` on failure |
+    | `destroy` | `DELETE /events/:id` | Finds event, destroys it, redirects to `root_path` |
+
+    **Permitted parameters** (via `params.expect`): `theme`, `event_date`, `venue`, `description`, `status`.
+
+    ```ruby
+    class EventsController < ApplicationController
+      before_action :authenticate_user!
+
+      def index
+        @past_events    = Event.past_events
+        @pending_events = Event.pending_events
+      end
+
+      def show
+        @event     = Event.find(params[:id])
+        @attendings = EventAttending.where("attended_event_id = ? AND rsvp = ?", @event.id, 1)
+      end
+
+      def new
+        @event = Event.new(status: :privatized)
+      end
+
+      def create
+        @event = current_user.created_events.build(event_params)
+
+        if @event.save
+          flash[:notice] = "Event successfully created"
+          redirect_to @event
+        else
+          flash.now[:error] = "Error creating an event. Please try again"
+          render :new, status: :unprocessable_entity
+        end
+      end
+
+      def edit
+        @event = Event.find(params[:id])
+      end
+
+      def update
+        @event = Event.find(params[:id])
+
+        if @event.update(event_params)
+          flash[:notice] = "Event successfully updated"
+          redirect_to @event
+        else
+          flash.now[:error] = "Couldn't update event. Try again"
+          render :edit, status: :unprocessable_entity
+        end
+      end
+
+      def destroy
+        @event = Event.find(params[:id])
+        @event.destroy
+        redirect_to root_path
+      end
+
+      private
+
+      def event_params
+        params.expect(event: [ :theme, :event_date, :venue, :description, :status ])
+      end
+    end
+    ```
+  </Accordion>
+
+  <Accordion title="EventAttendingsController">
+    Handles invitations to events. All actions require authentication (`before_action :authenticate_user!`).
+
+    **Actions**
+
+    | Action | Route | Behavior |
+    |---|---|---|
+    | `new` | `GET /events/:event_id/event_attendings/new` | Initializes a blank `EventAttending` for the invitation form |
+    | `create` | `POST /events/:event_id/event_attendings` | Finds the event and the invitee by `params[:event_attending][:invitee_id]`; creates an attending record unless the user is already an attendee; sets a flash error and redirects back to the event page if a duplicate is detected |
+    | `update` | `PATCH /events/:event_id/event_attendings/:id` | Looks up the attending by `current_user.id` + `event_id`; calls `rejected!` when `params[:response] == "0"`, `accepted!` when `params[:response] == "1"`; redirects back with an RSVP confirmation flash |
+
+    <Note>
+      The `create` action guards against duplicate invitations by checking `@event.attendees.include?(@invitee)` before writing to the database. If the user is already an attendee, a flash error is shown and no record is created.
+    </Note>
+
+    ```ruby
+    class EventAttendingsController < ApplicationController
+      before_action :authenticate_user!
+
+      def new
+        @event_attending = EventAttending.new
+      end
+
+      def create
+        @event   = Event.find(params[:event_id])
+        @invitee = User.find(params[:event_attending][:invitee_id])
+
+        unless @event.attendees.include?(@invitee)
+          @event.event_attendings.create event_attendee: @invitee
+          flash[:notice] = "#{@invitee.email} has been invited"
+          redirect_to event_path(params[:event_id])
+        else
+          flash[:error] = "#{@invitee.email} has already been invited"
+          redirect_to event_path(params[:event_id])
+        end
+      end
+
+      def update
+        event_attending = EventAttending.find_by(
+          event_attendee_id: current_user.id,
+          attended_event_id: params[:event_id]
+        )
+
+        if params[:response] == "0"
+          event_attending.rejected!
+        elsif params[:response] == "1"
+          event_attending.accepted!
+        end
+
+        flash[:notice] = "You have #{event_attending.rsvp} the invitation"
+        redirect_back fallback_location: root_path
+      end
+    end
+    ```
+  </Accordion>
+
+  <Accordion title="UsersController">
+    Provides a user profile page. Only `:show` requires authentication (`before_action :authenticate_user!, only: [:show]`).
+
+    **Actions**
+
+    | Action | Route | Behavior |
+    |---|---|---|
+    | `show` | `GET /users/:id` | Assigns `@created_events = current_user.created_events` for display in the profile view |
+
+    <Note>
+      `show` loads events for `current_user` rather than looking up the user by `params[:id]`. As a result, all authenticated users see their own events regardless of the `:id` in the URL.
+    </Note>
+
+    ```ruby
+    class UsersController < ApplicationController
+      before_action :authenticate_user!, only: [ :show ]
+
+      def show
+        @created_events = current_user.created_events
+      end
+    end
+    ```
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,52 @@
+---
+title: "Introduction"
+description: "Private Events is a Rails application for creating events, inviting guests, and managing RSVPs."
+---
+
+Private Events lets you create and manage events, invite guests, and track RSVPs — all from a simple web interface. Events can be public (visible to everyone) or private (visible only to invited guests).
+
+<Note>
+  All features require a registered account. Sign up at `/users/sign_up`.
+</Note>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Event creation" icon="calendar-plus" href="/features/events">
+    Create events with a theme, date, venue, and description. Choose between public and private visibility.
+  </Card>
+  <Card title="Guest invitations" icon="envelope" href="/features/invitations">
+    Invite registered users to your private events. They can accept or decline from the event page.
+  </Card>
+  <Card title="RSVP management" icon="circle-check" href="/features/invitations">
+    Guests can accept or decline invitations from the event page. Attendance is tracked per event.
+  </Card>
+  <Card title="User profile" icon="user" href="/features/user-profile">
+    Your profile lists every event you have created and every event you are attending, split into past and upcoming.
+  </Card>
+</CardGroup>
+
+## Authentication
+
+Private Events uses [Devise](https://github.com/heartcombo/devise) for authentication. You register and sign in with an email address and password. No third-party OAuth is required.
+
+| Route | Purpose |
+|---|---|
+| `/users/sign_up` | Create a new account |
+| `/users/sign_in` | Sign in to an existing account |
+| `/users/password/new` | Reset a forgotten password |
+
+## Data model
+
+The application is built around three core models.
+
+**User** — A registered account. A user can create many events and attend many events through RSVPs.
+
+**Event** — An event created by a user (the _creator_). Each event has a theme, date, venue, description, and a status of either `publicized` or `privatized`.
+
+**EventAttending** — The join record between a user and an event. Stores the RSVP state: `pending`, `accepted`, or `rejected`.
+
+```
+User ──< EventAttending >── Event
+          (rsvp status)
+```

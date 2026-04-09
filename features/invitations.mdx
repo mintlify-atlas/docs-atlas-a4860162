@@ -1,0 +1,81 @@
+---
+title: "Invitations"
+description: "Invite users to your events and manage RSVPs in Private Events."
+---
+
+Invitations control access to privatized events and track guest responses. When you invite someone, an `EventAttending` record is created linking that user to the event with an initial RSVP of `pending`. The guest can then accept or decline directly from the event page.
+
+<Warning>
+  Only registered users can be invited. The invitee must have an account in the system.
+</Warning>
+
+## Sending an invitation
+
+<Steps>
+  <Step title="Go to the event page">
+    Navigate to the detail page for the event you want to manage.
+  </Step>
+  <Step title="Click Invite">
+    As the event creator, click the **Invite** link on the event page. This opens the invitation form.
+  </Step>
+  <Step title="Enter the invitee's user ID">
+    Enter the ID of the user you want to invite in the form field.
+  </Step>
+  <Step title="Submit">
+    Click the submit button. The invited user will appear in the attendees list once they accept. You'll see a confirmation flash message: *"[email] has been invited"*.
+  </Step>
+</Steps>
+
+## RSVP statuses
+
+Each invitation has an `rsvp` field with one of three integer-backed states:
+
+<AccordionGroup>
+  <Accordion title="pending (2) — awaiting response">
+    The default state when a creator invites a user. The guest has not yet responded. The invitation exists but the guest is not counted in the attendees list.
+
+    ```ruby
+    event_attending.rsvp # => "pending"
+    event_attending.pending? # => true
+    ```
+  </Accordion>
+  <Accordion title="accepted (1) — attending">
+    The guest clicked **Attend event** on the event detail page. Accepted attendees appear in the **Attendees** list on the event page.
+
+    ```ruby
+    event_attending.rsvp # => "accepted"
+    event_attending.accepted? # => true
+    ```
+  </Accordion>
+  <Accordion title="rejected (0) — declined">
+    The guest clicked **Decline invitation** on the event detail page. Rejected guests are not shown in the attendees list.
+
+    ```ruby
+    event_attending.rsvp # => "rejected"
+    event_attending.rejected? # => true
+    ```
+  </Accordion>
+</AccordionGroup>
+
+The enum definition from the `EventAttending` model:
+
+```ruby
+enum :rsvp, { rejected: 0, accepted: 1, pending: 2 }
+```
+
+## Responding to an invitation
+
+If you are an invited guest (not the event creator), the event detail page shows two action buttons:
+
+- **Attend event** — sets your RSVP to `accepted`.
+- **Decline invitation** — sets your RSVP to `rejected`.
+
+After responding, a flash message confirms your choice: *"You have [accepted/rejected] the invitation"*.
+
+<Tip>
+  Only accepted attendees (RSVP = accepted) are shown in the attendees list on the event page.
+</Tip>
+
+## Duplicate invitations
+
+If you attempt to invite a user who already has an `EventAttending` record for the event, the system prevents a duplicate and shows an error flash message: *"[email] has already been invited"*. No additional record is created.

@@ -1,97 +1,55 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Private Events"
+description: "Create and manage private events, invite guests, and track RSVPs — all in one place."
 ---
 
-## Setting up
+Welcome to Private Events, a web application for organizing exclusive gatherings. Create events, control who can see them, invite guests by email, and let attendees respond with a single click.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Get Started" icon="rocket" href="/introduction">
+    Learn what Private Events offers and how to set up your account.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start" icon="bolt" href="/quickstart">
+    Sign up and create your first event in minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Manage Events" icon="calendar" href="/features/events">
+    Create, edit, and control the visibility of your events.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Invite Guests" icon="envelope" href="/features/invitations">
+    Send invitations and manage RSVP responses.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Create an account">
+    Sign up with your email address. Your account lets you create events and receive invitations from others.
+  </Step>
+  <Step title="Create an event">
+    Set a theme, date, venue, and description. Choose whether the event is public (visible to everyone) or private (invite-only).
+  </Step>
+  <Step title="Invite your guests">
+    Add guests by entering their registered email addresses. Each guest receives an invitation they can accept or decline.
+  </Step>
+  <Step title="Track attendance">
+    See who has accepted, declined, or not yet responded — all from the event detail page.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Explore the docs
 
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="User profile" icon="user" href="/features/user-profile">
+    View and manage events you've created and events you're attending.
+  </Card>
+  <Card title="Data models" icon="database" href="/reference/models">
+    Understand the User, Event, and EventAttending data models.
+  </Card>
+  <Card title="Routes reference" icon="map" href="/reference/routes">
+    Full list of application routes and their actions.
+  </Card>
+  <Card title="Deployment" icon="server" href="/deployment/docker">
+    Deploy Private Events using Docker and Kamal.
+  </Card>
+</CardGroup>

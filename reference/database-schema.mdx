@@ -1,0 +1,90 @@
+---
+title: "Database schema"
+description: "PostgreSQL table definitions, column types, and indexes generated from db/schema.rb."
+---
+
+The schema is managed by Active Record migrations and reflected in `db/schema.rb`. The current snapshot targets **Active Record 8.0** against a PostgreSQL database.
+
+```ruby
+ActiveRecord::Schema[8.0].define(version: 2025_12_17_202547) do
+  enable_extension "pg_catalog.plpgsql"
+  # ...
+end
+```
+
+<Note>
+  The schema version `2025_12_17_202547` corresponds to the last migration run: `20251217202547_add_status_to_event`.
+</Note>
+
+## Tables
+
+### `events`
+
+Stores every event created on the platform.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `id` | integer | primary key | Auto-incremented |
+| `event_date` | datetime | — | Date and time of the event |
+| `creator_id` | integer | — | Foreign key → `users.id` |
+| `theme` | string | — | Short label for the event theme |
+| `venue` | string | — | Location of the event |
+| `description` | text | — | Long-form event description |
+| `status` | integer | — | `0` = publicized, `1` = privatized |
+| `created_at` | datetime | not null | Managed by Rails timestamps |
+| `updated_at` | datetime | not null | Managed by Rails timestamps |
+
+### `users`
+
+Managed entirely by Devise. Stores credentials and password-reset state.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `id` | integer | primary key | Auto-incremented |
+| `email` | string | not null, default `""` | Must be unique (indexed) |
+| `encrypted_password` | string | not null, default `""` | bcrypt hash |
+| `reset_password_token` | string | — | Unique token for password reset emails |
+| `reset_password_sent_at` | datetime | — | Timestamp of last reset email |
+| `remember_created_at` | datetime | — | Set when "remember me" is used |
+| `created_at` | datetime | not null | Managed by Rails timestamps |
+| `updated_at` | datetime | not null | Managed by Rails timestamps |
+
+**Indexes**
+
+| Index name | Column(s) | Unique |
+|---|---|---|
+| `index_users_on_email` | `email` | yes |
+| `index_users_on_reset_password_token` | `reset_password_token` | yes |
+
+### `event_attendings`
+
+Join table linking users to events as invitees/attendees.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `id` | integer | primary key | Auto-incremented |
+| `event_attendee_id` | integer | — | Foreign key → `users.id` |
+| `attended_event_id` | integer | — | Foreign key → `events.id` |
+| `invitation_status` | integer | — | Legacy column, not currently used by the model |
+| `rsvp` | integer | — | `0` = rejected, `1` = accepted, `2` = pending |
+| `created_at` | datetime | not null | Managed by Rails timestamps |
+| `updated_at` | datetime | not null | Managed by Rails timestamps |
+
+## Migration history
+
+The schema was built incrementally through 8 migrations, listed here in chronological order.
+
+| Timestamp | Class name | What it adds |
+|---|---|---|
+| `20251203135422` | `CreateEvents` | Creates the `events` table with `event_date` and timestamps |
+| `20251203141111` | `DeviseCreateUsers` | Creates the `users` table with all Devise columns; adds unique indexes on `email` and `reset_password_token` |
+| `20251203142037` | `AddCreatorIdToEvents` | Adds `creator_id` (integer) to `events` |
+| `20251203213136` | `AddThemeToEvents` | Adds `theme` (string) to `events` |
+| `20251203213212` | `AddVenueToEvents` | Adds `venue` (string) to `events` |
+| `20251203213249` | `AddDescriptionToEvents` | Adds `description` (text) to `events` |
+| `20251204203451` | `CreateEventAttendings` | Creates the `event_attendings` join table with `event_attendee_id`, `attended_event_id`, and timestamps |
+| `20251217202547` | `AddStatusToEvent` | Adds `status` (integer) to `events` for the publicized/privatized enum |
+
+<Tip>
+  To recreate the database from scratch without running all migrations individually, use `bin/rails db:schema:load`. This loads the current `db/schema.rb` snapshot directly, which is faster and less error-prone than replaying every migration.
+</Tip>

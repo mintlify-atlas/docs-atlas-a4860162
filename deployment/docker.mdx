@@ -1,0 +1,54 @@
+---
+title: "Docker"
+description: "Build and run the Private Events app as a production Docker container."
+---
+
+The app ships with a production-ready `Dockerfile` using a multi-stage build. The base image is `ruby:3.4.2-slim` (matching the `.ruby-version` file), and the final image runs on port 80 via [Thruster](https://github.com/basecamp/thruster) in front of Puma.
+
+<Note>
+  This Dockerfile is designed for production. For local development, use the
+  standard Rails development setup (`bin/dev`).
+</Note>
+
+## Build and run
+
+```bash
+docker build -t private_events .
+docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value> --name private_events private_events
+```
+
+Replace `<value>` with the contents of `config/master.key` from your local checkout. This key is never committed to version control.
+
+## Required environment variables
+
+| Variable           | Description                                                  |
+| ------------------ | ------------------------------------------------------------ |
+| `RAILS_MASTER_KEY` | Decrypts `config/credentials.yml.enc`. Must be set at runtime. |
+
+`RAILS_ENV` is set to `production` inside the image and does not need to be passed at runtime.
+
+## Startup entrypoint
+
+The container uses `/rails/bin/docker-entrypoint` as its entrypoint. On each start it prepares the database (runs pending migrations) before handing off to the server process.
+
+The default command starts Thruster in front of Puma:
+
+```bash
+./bin/thrust ./bin/rails server
+```
+
+This can be overridden at `docker run` time if needed.
+
+## Security
+
+<Tip>
+  The container runs as a non-root user (UID 1000) for security. Only the
+  runtime directories (`db`, `log`, `storage`, `tmp`) are owned by this user.
+</Tip>
+
+## Multi-stage build
+
+The build uses two stages to keep the final image small:
+
+1. **build** — installs system build dependencies, compiles gems, precompiles bootsnap caches, and precompiles assets.
+2. **base (final)** — copies only the compiled artifacts from the build stage. Build tools are not present in the final image.
